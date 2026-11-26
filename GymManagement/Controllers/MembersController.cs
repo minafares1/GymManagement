@@ -1,4 +1,5 @@
-﻿using GymManagement.BLL.Services.Interfaces;
+﻿using GymManagement.BLL.Services.Attachement;
+using GymManagement.BLL.Services.Interfaces;
 using GymManagement.BLL.ViewModels.MemberviewModels;
 using GymManagement.DAL.DATA.Models;
 using GymManagement.DAL.Repositories.Interfaces;
@@ -9,9 +10,12 @@ namespace GymManagement.PL.Controllers
     public class MembersController : Controller
     {
         private readonly IMemberService _memberService;
-        public MembersController(IMemberService memberService)
+        private readonly IAttachementService _attachementService;
+
+        public MembersController(IMemberService memberService, IAttachementService attachementService)
         {
             _memberService = memberService;
+            _attachementService = attachementService;
         }
 
         //index
@@ -106,6 +110,7 @@ namespace GymManagement.PL.Controllers
         #endregion
 
         //Get Delete
+        #region Delete Member
         [HttpGet]
         public async Task<IActionResult> Delete(int id, CancellationToken ct)
         {
@@ -119,7 +124,7 @@ namespace GymManagement.PL.Controllers
         }
         //Post Delete
         [HttpPost]
-        public async Task<IActionResult> DeleteConfirmed([FromRoute]int id, CancellationToken ct)
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] int id, CancellationToken ct)
         {
             var res = await _memberService.RemoveMemberAsync(id, ct);
             if (res)
@@ -129,6 +134,23 @@ namespace GymManagement.PL.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        
+        #endregion
+
+        #region Get Member Photo
+        [HttpGet]
+        public async Task<IActionResult> Picture(int id)
+        {
+            var member = await _memberService.GetMemberDetailsByIdAsync(id);
+            if (member is null || string.IsNullOrWhiteSpace(member.Photo))
+                return NotFound();
+            var res = _attachementService.GetFile(member.Photo, "MembersPhotos");
+            if (res is null) return NotFound();
+            return File(res.Value.stream, res.Value.contentType);
+
+
+        }
+        #endregion
 
     } 
 }

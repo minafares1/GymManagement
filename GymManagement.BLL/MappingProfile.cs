@@ -25,7 +25,7 @@ namespace GymManagement.BLL
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src => $"{src.Address.BuildingNumber} - {src.Address.Street} - {src.Address.city}"))
                 .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => $"{src.DateOfBirth:yyyy-MM-dd}"));
 
-            CreateMap<HealthRecord, HealthRecordViewModel>();
+            CreateMap<HealthRecord, HealthRecordViewModel>().ReverseMap();
             CreateMap<Member, MemberToUpdateViewModel>()
                 .ForMember(dest => dest.BuildingNumber, opt => opt.MapFrom(src => src.Address.BuildingNumber))
                 .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street))

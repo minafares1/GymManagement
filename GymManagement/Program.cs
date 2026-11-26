@@ -1,16 +1,21 @@
 using GymManagement.BLL;
+using GymManagement.BLL.Services.Attachement;
 using GymManagement.BLL.Services.Classes;
 using GymManagement.BLL.Services.Interfaces;
+using GymManagement.DAL.DATA.DataSeeding;
 using GymManagement.DAL.DATA.DbContext;
+using GymManagement.DAL.DATA.Models;
 using GymManagement.DAL.Repositories.Classes;
 using GymManagement.DAL.Repositories.Interfaces;
+using GymManagement.PL;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymManagement
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -32,11 +37,31 @@ namespace GymManagement
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();  
             builder.Services.AddScoped<ISessionRepository, SessionRepository>();
             builder.Services.AddScoped<ISessionService, SessionService>();
+
+
             builder.Services.AddAutoMapper(m =>m.AddProfile(new MappingProfile()));
+
+            builder.Services.AddScoped<IAttachementService, AttachementService>();
+
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(config =>
+            {
+                config.User.RequireUniqueEmail = true;
+                config.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(2);
+                config.Lockout.MaxFailedAccessAttempts = 5;
+            }).AddEntityFrameworkStores<GymDbContext>();
+
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.AccessDeniedPath = "/Account/AccessDenied";
+            });
 
             #endregion
 
             var app = builder.Build();
+
+            await app.MigrateAndSeedDatabaseAsync();
+
+
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

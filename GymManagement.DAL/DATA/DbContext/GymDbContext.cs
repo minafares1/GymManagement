@@ -1,27 +1,31 @@
 ﻿using GymManagement.DAL.DATA.Configurations;
 using GymManagement.DAL.DATA.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymManagement.DAL.DATA.DbContext
 {
 
-    public class GymDbContext : Microsoft.EntityFrameworkCore.DbContext
+    public class GymDbContext : IdentityDbContext<ApplicationUser>
     {
         //Dependency Injection
         public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)
         {
         }
 
-        //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        //{
-        //    optionsBuilder.UseSqlServer("Server=.;Database=GymManagementDb;Trusted_Connection=true;TrustServerCertificate=true;");
-
-        //}
+        
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            //modelBuilder.ApplyConfiguration(new PlanConfigurations());
+           
+            base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(PlanConfigurations).Assembly);
+
+            modelBuilder.Entity<ApplicationUser>(a =>
+            {
+                a.Property(x => x.FirstName).HasColumnType("varchar").HasMaxLength(50);
+                a.Property(x => x.LastName).HasColumnType("varchar").HasMaxLength(50);
+            });
         }
 
         public DbSet<Plan> Plans { get; set; }

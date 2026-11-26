@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymManagement.BLL.Services.Attachement;
 using GymManagement.BLL.Services.Interfaces;
 using GymManagement.BLL.ViewModels.MemberviewModels;
 using GymManagement.DAL.DATA.Models;
@@ -13,13 +14,16 @@ namespace GymManagement.BLL.Services.Classes
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly IAttachementService _attachementService;
         private readonly IGenericRepository<Member> _memberRepository;
        
         public MemberService(IUnitOfWork unitOfWork,
-                             IMapper mapper)
+                             IMapper mapper,
+                             IAttachementService attachementService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _attachementService = attachementService;
             _memberRepository = _unitOfWork.GetRepository<Member>();
             
         }
@@ -34,11 +38,26 @@ namespace GymManagement.BLL.Services.Classes
 
             if (emailExist || phoneExist) return false;
 
-            var member = _mapper.Map<Member>(memberVM);
+           var StoredPhotoName = await _attachementService.UploadAsync(memberVM.PhotoFile.OpenReadStream(), memberVM.PhotoFile.FileName, "MembersPhotos");
+            if (string.IsNullOrWhiteSpace(StoredPhotoName)) return false;
 
+
+
+            var member = _mapper.Map<Member>(memberVM);
+            member.Photo = StoredPhotoName;
             _memberRepository.Add(member, ct);
             var res = await _unitOfWork.SaveChangesAsync(ct);
-            return res > 0;
+           if (res > 0)
+            {
+                return true;
+            }
+           else
+            {
+                //Delete
+                if (!string.IsNullOrWhiteSpace(member.Photo))
+                    _attachementService.Delete(member.Photo, "MembersPhotos");
+                return false;
+            }
 
         }
 
@@ -129,7 +148,13 @@ namespace GymManagement.BLL.Services.Classes
 
            _memberRepository.Delete(member, ct);
             var res = await _unitOfWork.SaveChangesAsync(ct);
-            return res > 0;
+            if(res > 0)
+            {
+                if (!string.IsNullOrWhiteSpace(member.Photo))
+                    _attachementService.Delete(member.Photo, "MembersPhotos");
+                    return true;
+            }
+            return false;
         }
     }
 

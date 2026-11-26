@@ -7,7 +7,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="MemberPhotos\**" />
+    <Content Remove="MemberPhotos\**" />
+    <EmbeddedResource Remove="MemberPhotos\**" />
+    <None Remove="MemberPhotos\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\GymManagement.BLL\GymManagement.BLL.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\Files\" />
   </ItemGroup>
 
 </Project>
